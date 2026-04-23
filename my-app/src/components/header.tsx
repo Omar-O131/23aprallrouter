@@ -13,15 +13,6 @@ type CategoryGroup = MenuItem & {
   children?: MenuItem[];
 };
 
-const bloomLinks = {
-  home: "https://beauty-bloom.net/",
-  search: "https://beauty-bloom.net/",
-  compare: "https://beauty-bloom.net/my-account/?et-compare-page",
-  wishlist: "https://beauty-bloom.net/my-account/?et-wishlist-page",
-  cart: "https://beauty-bloom.net/cart/",
-  arabic: "https://beauty-bloom.net/ar/",
-} as const;
-
 const categories: CategoryGroup[] = [
   { label: "Beauty Accessories", href: "/shop" },
   { label: "Best Sellers", href: "/shop" },
@@ -90,29 +81,6 @@ const navLinks: MenuItem[] = [
   { label: "Perfumes", href: "/shop" },
   { label: "Brushes & Tools", href: "/shop" },
 ];
-
-const wishlistItems = [
-  {
-    title: "Beauty Creations Murillo Twins Vol. 2 Collection Bundle",
-    price: "1 × 380 ₪",
-    image: "/product-img/wishlist-1.webp",
-    badges: ["Sale Up To 17%", "Limited Edition"],
-  },
-  {
-    title: "Armani Beauty Luminous Silk Blurring Natural Glow Blush",
-    price: "1 × 155 ₪",
-    image: "/product-img/wishlist-2.webp",
-    badges: ["Sale Up To 14%"],
-  },
-  {
-    title: "Armani Beauty Luminous Silk Acqua Highlighter",
-    price: "1 × 170 ₪",
-    image: "/product-img/wishlist-3.jpg",
-    badges: ["Sale Up To 11%"],
-  },
-] as const;
-
-// Dummy cart items removed, using CartContext instead.
 
 function MenuIcon() {
   return (
@@ -190,8 +158,12 @@ function ChevronIcon({ open }: { open: boolean }) {
 
 function BloomLogo() {
   return (
-    <Link to="/" aria-label="Bloom Beauty home" className="brand-mark">
-      <img src={logo} alt="Bloom Beauty" />
+    <Link to="/" aria-label="Bloom Beauty home" >
+      <img
+        src={logo}
+        alt="Bloom Beauty"
+        style={{ width: "140px", height: "auto", objectFit: "contain" }}
+      />
     </Link>
   );
 }
@@ -237,7 +209,7 @@ function OffCanvasMenu({
           <BloomLogo />
         </div>
 
-        <form className="side-menu__search" action={bloomLinks.search} method="get">
+        <form className="side-menu__search" action="#" method="get">
           <input
             type="search"
             placeholder="Search for products..."
@@ -260,6 +232,7 @@ function OffCanvasMenu({
           >
             Categories
           </button>
+
           <button
             type="button"
             role="tab"
@@ -352,13 +325,17 @@ function AccountPanel({
       <aside
         className={`account-panel signin-panel${open ? " is-open" : ""}`}
         aria-hidden={!open}
-      >  <center><Link to="/signin" onClick={onClose}>
-        <div className="signin-panel__header">
-          <div className="signin-panel__title">
-            <UserIcon />
-            <span>SIGN IN</span>
-          </div>
-        </div></Link></center>
+      >
+        <div className="signin-panel__header-link">
+          <Link to="/signin" onClick={onClose}>
+            <div className="signin-panel__header">
+              <div className="signin-panel__title">
+                <UserIcon />
+                <span>SIGN IN</span>
+              </div>
+            </div>
+          </Link>
+        </div>
 
         <div className="signin-panel__tabs">
           <button
@@ -391,10 +368,10 @@ function AccountPanel({
               />
               <button
                 type="button"
-                aria-label="Show password"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((current) => !current)}
               >
-                
+                {showPassword ? "Hide" : "Show"}
               </button>
             </div>
 
@@ -460,9 +437,9 @@ function ComparePanel({
 
         <div className="compare-panel__body">
           <p>No products in the compare.</p>
-          <a className="compare-panel__button" href={bloomLinks.home} onClick={onClose}>
+          <Link className="compare-panel__button" to="/shop" onClick={onClose}>
             <span>Return to Shop</span>
-          </a>
+          </Link>
         </div>
       </aside>
     </>
@@ -476,8 +453,7 @@ function WishlistPanel({
   open: boolean;
   onClose: () => void;
 }) {
-  void wishlistItems;
-  const { wishlistItems: wishlistEntries, removeFromWishlist, addToCart } = useCart();
+  const { wishlistItems, removeFromWishlist, addToCart } = useCart();
 
   return (
     <>
@@ -501,15 +477,17 @@ function WishlistPanel({
         </button>
 
         <div className="wishlist-panel__list">
-          {wishlistEntries.length === 0 ? (
+          {wishlistItems.length === 0 ? (
             <div className="wishlist-panel__item">
               <div className="wishlist-panel__content">
                 <p className="wishlist-panel__title">Your wishlist is empty.</p>
-                <p className="wishlist-panel__price">Tap the heart on a product to save it here.</p>
+                <p className="wishlist-panel__price">
+                  Tap the heart on a product to save it here.
+                </p>
               </div>
             </div>
           ) : (
-            wishlistEntries.map((item) => (
+            wishlistItems.map((item) => (
               <div key={item.id} className="wishlist-panel__item">
                 <div className="wishlist-panel__image-wrap">
                   {(item.badges ?? (item.badge ? [item.badge] : [])).map((badge) => (
@@ -523,9 +501,11 @@ function WishlistPanel({
                 <div className="wishlist-panel__content">
                   <p className="wishlist-panel__title">{item.name}</p>
                   <p className="wishlist-panel__price">{item.price}</p>
-                  <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.45rem" }}>
+
+                  <div className="wishlist-panel__item-actions">
                     <button
                       type="button"
+                      className="wishlist-panel__text-button"
                       onClick={() =>
                         addToCart({
                           id: item.id,
@@ -537,14 +517,14 @@ function WishlistPanel({
                           badge: item.badge ?? item.badges?.[0],
                         })
                       }
-                      style={{ fontSize: "0.72rem", fontWeight: 700 }}
                     >
                       Add to cart
                     </button>
+
                     <button
                       type="button"
+                      className="wishlist-panel__text-button wishlist-panel__text-button--danger"
                       onClick={() => removeFromWishlist(item.id)}
-                      style={{ fontSize: "0.72rem", fontWeight: 700, color: "#c73779" }}
                     >
                       Remove
                     </button>
@@ -563,11 +543,12 @@ function WishlistPanel({
           >
             <span>View Wishlist</span>
           </Link>
+
           <button
             type="button"
             className="wishlist-panel__button wishlist-panel__button--primary"
             onClick={() => {
-              wishlistEntries.forEach((item) => {
+              wishlistItems.forEach((item) => {
                 addToCart({
                   id: item.id,
                   name: item.name,
@@ -620,32 +601,34 @@ function CartPanel() {
         </div>
 
         <div className="cart-panel__list">
-          {cartItems.map((item) => (
-            <div key={item.id} className="cart-panel__item">
-              <div className="cart-panel__image-wrap">
-                {item.badge && (
-                  <span className="wishlist-panel__badge">
-                    {item.badge}
-                  </span>
-                )}
-                <img src={item.image} alt={item.name} />
-              </div>
+          {cartItems.length === 0 ? (
+            <p className="cart-panel__empty">Cart is empty.</p>
+          ) : (
+            cartItems.map((item) => (
+              <div key={item.id} className="cart-panel__item">
+                <div className="cart-panel__image-wrap">
+                  {item.badge && (
+                    <span className="wishlist-panel__badge">{item.badge}</span>
+                  )}
+                  <img src={item.image} alt={item.name} />
+                </div>
 
-              <div className="cart-panel__content">
-                <p className="cart-panel__title">{item.name}</p>
-                <p className="cart-panel__price">{item.quantity} × {item.price}</p>
-                <button
-                  type="button"
-                  onClick={() => removeFromCart(item.id)}
-                  style={{ color: "red", fontSize: "12px", marginTop: "4px" }}
-                >
-                  Remove
-                </button>
+                <div className="cart-panel__content">
+                  <p className="cart-panel__title">{item.name}</p>
+                  <p className="cart-panel__price">
+                    {item.quantity} × {item.price}
+                  </p>
+
+                  <button
+                    type="button"
+                    className="cart-panel__remove"
+                    onClick={() => removeFromCart(item.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-          {cartItems.length === 0 && (
-            <p style={{ padding: "20px", textAlign: "center" }}>Cart is empty.</p>
+            ))
           )}
         </div>
 
@@ -677,7 +660,8 @@ function CartPanel() {
 }
 
 export default function Header() {
-  const { cartItems, wishlistItems, setIsCartOpen } = useCart();
+  const { cartItems, wishlistItems, setIsCartOpen, isCartOpen } = useCart();
+
   const cartItemCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const wishlistItemCount = wishlistItems.length;
 
@@ -686,16 +670,18 @@ export default function Header() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [mobileSearchLabel] = useState("");
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = menuOpen || accountOpen ? "hidden" : previousOverflow;
+    const hasPanelOpen =
+      menuOpen || accountOpen || compareOpen || wishlistOpen || isCartOpen;
+
+    document.body.style.overflow = hasPanelOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [menuOpen, accountOpen]);
+  }, [menuOpen, accountOpen, compareOpen, wishlistOpen, isCartOpen]);
 
   useEffect(() => {
     if (!compareOpen) return;
@@ -722,8 +708,6 @@ export default function Header() {
     document.addEventListener("pointerdown", handlePointerDown, true);
     return () => document.removeEventListener("pointerdown", handlePointerDown, true);
   }, [wishlistOpen]);
-
-  // Cart panel close logic is handled inside CartPanel now
 
   return (
     <>
@@ -758,7 +742,8 @@ export default function Header() {
               <span className="mobile-search__emoji" aria-hidden="true">
                 🔥
               </span>
-              <span className="mobile-search__value">{mobileSearchLabel}</span>
+              <span className="mobile-search__value">Foundations</span>
+
               <button type="button" className="search-submit" aria-label="Search">
                 <SearchIcon />
               </button>
@@ -822,7 +807,7 @@ export default function Header() {
               <span className="header-counter__count">{cartItemCount}</span>
             </button>
 
-            <a className="language-link" href={bloomLinks.arabic}>
+            <a className="language-link" href="#" onClick={(e) => e.preventDefault()}>
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Saudi_Arabia.svg"
                 alt=""
@@ -846,7 +831,7 @@ export default function Header() {
               <MenuIcon />
             </button>
 
-            <form className="desktop-search" action={bloomLinks.search} method="get">
+            <form className="desktop-search" action="#" method="get">
               {!searchQuery ? (
                 <span className="desktop-search__prompt" aria-hidden="true">
                   <span className="desktop-search__hint">Search for</span>
@@ -927,7 +912,11 @@ export default function Header() {
                 <span className="header-counter__count">{cartItemCount}</span>
               </button>
 
-              <a className="language-link desktop-language-link" href={bloomLinks.arabic}>
+              <a
+                className="language-link desktop-language-link"
+                href="#"
+                onClick={(e) => e.preventDefault()}
+              >
                 <img
                   src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Saudi_Arabia.svg"
                   alt=""
